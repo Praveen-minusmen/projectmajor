@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Questions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='modern.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <a href="/" class="navbar-brand">
+                    <i class="fas fa-robot"></i> AI Interview System
+                </a>
+                <ul class="navbar-nav">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li>
+                        <form action="/logout" method="GET" style="display: inline;">
+                            <button type="submit" class="btn btn-outline btn-sm">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <div class="animate-fade-in">
+                    <!-- Header -->
+                    <div class="text-center mb-8">
+                        <h1 class="text-white mb-4">
+                            <i class="fas fa-comments"></i> Your AI Interview
+                        </h1>
+                        <p class="text-white opacity-90" style="font-size: 1.125rem;">
+                            Answer these personalized questions based on your resume
+                        </p>
+                    </div>
+
+                    <!-- Tips Section -->
+                    <div class="card mb-8">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-lightbulb"></i> Tips for Best Results
+                            </h3>
+                        </div>
+                        <div class="grid grid-cols-1 md-grid-cols-2 lg-grid-cols-5 gap-4">
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-microphone text-primary" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                                <p class="text-sm font-weight-600">Speak clearly and at a normal pace</p>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-volume-mute text-secondary" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                                <p class="text-sm font-weight-600">Use a quiet environment</p>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-microphone-alt text-accent" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                                <p class="text-sm font-weight-600">Ensure microphone access</p>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-keyboard text-success" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                                <p class="text-sm font-weight-600">Use manual input if needed</p>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-redo text-warning" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                                <p class="text-sm font-weight-600">Retry if speech fails</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questions Container -->
+                    <div id="questionsContainer">
+                        {% if questions %}
+                        {% for index, question in questions %}
+                        <div class="card animate-fade-in" data-animation-delay="{{ index * 0.1 }}">
+                            <div class="card-header">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="card-title">
+                                        <span class="score-display" style="padding: 0.5rem 1rem; font-size: 1rem; margin-right: 1rem;">
+                                            Question {{ index }}
+                                        </span>
+                                        {{ question }}
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <!-- Answer Input Section -->
+                                <div class="answer-display" id="answer{{ index }}">
+                                    <p class="text-gray-500 text-center py-8">
+                                        <i class="fas fa-microphone" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                                        Your answer will appear here...
+                                    </p>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex flex-wrap gap-3 justify-center">
+                                    <button data-action="startRecording" data-index="{{ index }}" class="btn btn-primary" id="startBtn{{ index }}">
+                                        <i class="fas fa-microphone"></i> Start Recording
+                                    </button>
+                                    <button data-action="stopRecording" data-index="{{ index }}" class="btn btn-danger" id="stopBtn{{ index }}" style="display: none;">
+                                        <i class="fas fa-stop"></i> Stop Recording
+                                    </button>
+                                    <button data-action="showManualInput" data-index="{{ index }}" class="btn btn-secondary">
+                                        <i class="fas fa-keyboard"></i> Type Answer
+                                    </button>
+                                    <button data-action="evaluateAnswer" data-index="{{ index }}" class="btn btn-accent">
+                                        <i class="fas fa-chart-line"></i> Evaluate Answer
+                                    </button>
+                                </div>
+
+                                <!-- Evaluation Result -->
+                                <div id="evaluation{{ index }}" class="mt-4"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="card text-center">
+                            <i class="fas fa-exclamation-triangle text-warning" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <h3 class="card-title">No Questions Generated</h3>
+                            <p class="card-subtitle">Please try uploading your resume again.</p>
+                            <a href="/" class="btn btn-primary mt-4">
+                                <i class="fas fa-arrow-left"></i> Back to Home
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .grid {
+            display: grid;
+        }
+        
+        .grid-cols-1 {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+        
+        @media (min-width: 768px) {
+            .md-grid-cols-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .lg-grid-cols-5 {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+        
+        .gap-3 {
+            gap: 0.75rem;
+        }
+        
+        .gap-4 {
+            gap: 1rem;
+        }
+        
+        .opacity-90 {
+            opacity: 0.9;
+        }
+        
+        .font-weight-600 {
+            font-weight: 600;
+        }
+        
+        .text-sm {
+            font-size: 0.875rem;
+        }
+        
+        .bg-gray-50 {
+            background-color: var(--gray-50);
+        }
+        
+        .text-gray-500 {
+            color: var(--gray-500);
+        }
+        
+        .text-white {
+            color: white;
+        }
+        
+        .text-primary {
+            color: var(--primary-color);
+        }
+        
+        .text-secondary {
+            color: var(--secondary-color);
+        }
+        
+        .text-accent {
+            color: var(--accent-color);
+        }
+        
+        .text-success {
+            color: var(--success);
+        }
+        
+        .text-warning {
+            color: var(--warning);
+        }
+        
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+        
+        .mb-8 {
+            margin-bottom: 2rem;
+        }
+        
+        .mt-4 {
+            margin-top: 1rem;
+        }
+        
+        .p-4 {
+            padding: 1rem;
+        }
+        
+        .py-8 {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        
+        .rounded-lg {
+            border-radius: var(--radius-lg);
+        }
+        
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+        
+        .flex {
+            display: flex;
+        }
+        
+        .items-center {
+            align-items: center;
+        }
+        
+        .justify-between {
+            justify-content: space-between;
+        }
+        
+        .justify-center {
+            justify-content: center;
+        }
+        
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        /* Animation delay for cards */
+        .animate-fade-in[data-animation-delay="0"] { animation-delay: 0s; }
+        .animate-fade-in[data-animation-delay="1"] { animation-delay: 0.1s; }
+        .animate-fade-in[data-animation-delay="2"] { animation-delay: 0.2s; }
+        .animate-fade-in[data-animation-delay="3"] { animation-delay: 0.3s; }
+        .animate-fade-in[data-animation-delay="4"] { animation-delay: 0.4s; }
+        .animate-fade-in[data-animation-delay="5"] { animation-delay: 0.5s; }
+    </style>
+
+    <script>
+        // Check if speech recognition is supported
+        function isSpeechRecognitionSupported() {
+            return 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
+        }
+
+        // Show browser compatibility warning on page load
+        window.onload = function() {
+            if (!isSpeechRecognitionSupported()) {
+                const warningDiv = document.createElement('div');
+                warningDiv.className = 'alert alert-warning animate-fade-in';
+                warningDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Browser Compatibility Notice:</strong><br>
+                    Speech recognition is not supported in your browser. 
+                    Please use Chrome, Edge, or Safari for voice recording features.
+                    You can still use the "Type Answer" button to provide your responses.
+                `;
+                document.querySelector('.container').insertBefore(warningDiv, document.getElementById('questionsContainer'));
+            }
+            
+            // Add event listeners for buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.hasAttribute('data-action')) {
+                    const action = e.target.getAttribute('data-action');
+                    const index = e.target.getAttribute('data-index');
+                    
+                    switch(action) {
+                        case 'startRecording':
+                            startRecording(index);
+                            break;
+                        case 'stopRecording':
+                            stopRecording(index);
+                            break;
+                        case 'showManualInput':
+                            showManualInput(index);
+                            break;
+                        case 'evaluateAnswer':
+                            evaluateAnswer(index);
+                            break;
+                    }
+                }
+            });
+        };
+
+        let currentRecognition = null; // Store current recognition instance
+
+        function startRecording(index) {
+            // Check if speech recognition is supported
+            if (!isSpeechRecognitionSupported()) {
+                showAlert("Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.", "warning");
+                return;
+            }
+
+            // Show stop button and hide start button
+            document.getElementById(`startBtn${index}`).style.display = 'none';
+            document.getElementById(`stopBtn${index}`).style.display = 'inline-block';
+
+            // Check if microphone permission is available
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(function(stream) {
+                        // Microphone access granted, proceed with speech recognition
+                        startSpeechRecognition(index);
+                    })
+                    .catch(function(err) {
+                        showAlert("Microphone access denied. Please allow microphone access and try again.", "error");
+                        console.error("Microphone access error:", err);
+                        // Reset buttons on error
+                        document.getElementById(`startBtn${index}`).style.display = 'inline-block';
+                        document.getElementById(`stopBtn${index}`).style.display = 'none';
+                    });
+            } else {
+                // Fallback for browsers without getUserMedia
+                startSpeechRecognition(index);
+            }
+        }
+
+        function stopRecording(index) {
+            // Stop the current recognition
+            if (currentRecognition) {
+                currentRecognition.stop();
+                currentRecognition = null;
+            }
+            
+            // Reset buttons
+            document.getElementById(`startBtn${index}`).style.display = 'inline-block';
+            document.getElementById(`stopBtn${index}`).style.display = 'none';
+            
+            // Update UI to show recording stopped
+            const answerElement = document.getElementById(`answer${index}`);
+            if (answerElement.innerHTML.includes("Listening")) {
+                answerElement.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-stop-circle text-warning" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                        <p class="text-warning">Recording stopped. Click 'Start Recording' to try again.</p>
+                    </div>
+                `;
+                answerElement.classList.remove('recording');
+            }
+        }
+
+        function startSpeechRecognition(index) {
+            let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            currentRecognition = recognition; // Store the recognition instance
+            
+            // Configure recognition settings
+            recognition.lang = "en-US";
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            // Update UI to show recording status
+            const answerElement = document.getElementById(`answer${index}`);
+            answerElement.innerHTML = `
+                <div class="recording-indicator text-center py-8">
+                    <i class="fas fa-microphone" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                    <p>Listening... Speak now!</p>
+                </div>
+            `;
+            answerElement.classList.add('recording');
+
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                let transcript = event.results[0][0].transcript;
+                answerElement.innerHTML = `<p class="p-4">${transcript}</p>`;
+                answerElement.classList.remove('recording');
+                answerElement.classList.add('success');
+                
+                // Reset buttons
+                document.getElementById(`startBtn${index}`).style.display = 'inline-block';
+                document.getElementById(`stopBtn${index}`).style.display = 'none';
+                currentRecognition = null;
+                
+                console.log("Speech recognition result:", transcript);
+            };
+
+            recognition.onerror = function(event) {
+                console.error("Speech recognition error:", event.error);
+                let errorMessage = "Error in speech recognition.";
+                
+                // Provide specific error messages based on error type
+                switch(event.error) {
+                    case 'no-speech':
+                        errorMessage = "No speech detected. Please try again.";
+                        break;
+                    case 'audio-capture':
+                        errorMessage = "Microphone not found or access denied.";
+                        break;
+                    case 'not-allowed':
+                        errorMessage = "Microphone access denied. Please allow access and try again.";
+                        break;
+                    case 'network':
+                        errorMessage = "Network error. Please check your connection.";
+                        break;
+                    case 'service-not-allowed':
+                        errorMessage = "Speech recognition service not allowed.";
+                        break;
+                    case 'bad-grammar':
+                        errorMessage = "Speech recognition grammar error.";
+                        break;
+                    case 'language-not-supported':
+                        errorMessage = "Language not supported.";
+                        break;
+                    default:
+                        errorMessage = "Speech recognition error: " + event.error;
+                }
+                
+                answerElement.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-exclamation-triangle text-error" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                        <p class="text-error">${errorMessage}</p>
+                    </div>
+                `;
+                answerElement.classList.remove('recording');
+                
+                // Reset buttons
+                document.getElementById(`startBtn${index}`).style.display = 'inline-block';
+                document.getElementById(`stopBtn${index}`).style.display = 'none';
+                currentRecognition = null;
+                
+                // Add a manual input option
+                setTimeout(() => {
+                    if (answerElement.innerHTML.includes("Error") || answerElement.innerHTML.includes("Listening")) {
+                        showManualInput(index);
+                    }
+                }, 2000);
+            };
+
+            recognition.onend = function() {
+                console.log("Speech recognition ended");
+                if (answerElement.innerHTML.includes("Listening")) {
+                    answerElement.innerHTML = `
+                        <div class="text-center py-8">
+                            <i class="fas fa-stop-circle text-warning" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                            <p class="text-warning">Recording stopped. Click 'Start Recording' to try again.</p>
+                        </div>
+                    `;
+                    answerElement.classList.remove('recording');
+                }
+                
+                // Reset buttons
+                document.getElementById(`startBtn${index}`).style.display = 'inline-block';
+                document.getElementById(`stopBtn${index}`).style.display = 'none';
+                currentRecognition = null;
+            };
+        }
+
+        function showManualInput(index) {
+            const answerElement = document.getElementById(`answer${index}`);
+            answerElement.innerHTML = `
+                <div class="space-y-4">
+                    <textarea 
+                        id="manualInput${index}" 
+                        placeholder="Type your answer here..." 
+                        class="form-input" 
+                        rows="4"
+                        style="resize: vertical; min-height: 100px;"
+                    ></textarea>
+                    <div class="flex gap-3 justify-center">
+                        <button onclick="saveManualInput(${index})" class="btn btn-success">
+                            <i class="fas fa-save"></i> Save Answer
+                        </button>
+                        <button onclick="cancelManualInput(${index})" class="btn btn-outline">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveManualInput(index) {
+            const inputElement = document.getElementById(`manualInput${index}`);
+            const answerElement = document.getElementById(`answer${index}`);
+            const answer = inputElement.value.trim();
+            
+            if (answer) {
+                answerElement.innerHTML = `<p class="p-4">${answer}</p>`;
+                answerElement.classList.add('success');
+            } else {
+                answerElement.innerHTML = `
+                    <p class="text-gray-500 text-center py-8">
+                        <i class="fas fa-microphone" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                        Your answer will appear here...
+                    </p>
+                `;
+            }
+        }
+
+        function cancelManualInput(index) {
+            const answerElement = document.getElementById(`answer${index}`);
+            answerElement.innerHTML = `
+                <p class="text-gray-500 text-center py-8">
+                    <i class="fas fa-microphone" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                    Your answer will appear here...
+                </p>
+            `;
+        }
+
+        function evaluateAnswer(index) {
+            let answer = $("#answer" + index).text();
+            if (answer === "Your answer will appear here..." || 
+                answer === "Listening... Speak now!" || 
+                answer.includes("Error") || 
+                answer.includes("Recording stopped")) {
+                showAlert("Please provide an answer first.", "warning");
+                return;
+            }
+
+            // Show loading indicator
+            const evaluationElement = document.getElementById(`evaluation${index}`);
+            evaluationElement.innerHTML = `
+                <div class="alert alert-info">
+                    <i class="fas fa-spinner fa-spin"></i> Evaluating your answer...
+                </div>
+            `;
+
+            $.ajax({
+                url: "/evaluate_answer",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ 
+                    answer: answer,
+                    question_index: index - 1  // Convert to 0-based index
+                }),
+                success: function(response) {
+                    evaluationElement.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="fas fa-chart-line"></i> <strong>Evaluation:</strong> ${response.evaluation}
+                        </div>
+                    `;
+                },
+                error: function(xhr, status, error) {
+                    console.error("Evaluation error:", error);
+                    evaluationElement.innerHTML = `
+                        <div class="alert alert-error">
+                            <i class="fas fa-exclamation-triangle"></i> Error evaluating answer. Please try again.
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function showAlert(message, type) {
+            const alertClass = type === 'error' ? 'alert-error' : type === 'warning' ? 'alert-warning' : 'alert-info';
+            const alertHtml = `
+                <div class="alert ${alertClass} animate-fade-in">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    ${message}
+                </div>
+            `;
+            
+            // Remove existing alerts
+            $('.alert').not('.alert-success, .alert-error').remove();
+            
+            // Add new alert
+            $('.container').prepend(alertHtml);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                $('.alert').not('.alert-success, .alert-error').fadeOut();
+            }, 5000);
+        }
+
+        // Add keyboard shortcut for manual input
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'm') {
+                // Ctrl+M to add manual input option
+                const activeElement = document.activeElement;
+                if (activeElement && activeElement.id && activeElement.id.startsWith('answer')) {
+                    const index = activeElement.id.replace('answer', '');
+                    if (activeElement.innerHTML.includes("Error") || activeElement.innerHTML.includes("Listening")) {
+                        showManualInput(index);
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

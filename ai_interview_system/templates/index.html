@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Interview System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='modern.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <a href="/" class="navbar-brand">
+                    <i class="fas fa-robot"></i> AI Interview System
+                </a>
+                <ul class="navbar-nav">
+                   
+                        <form action="/logout" method="GET" style="display: inline;">
+                            <button type="submit" class="btn btn-outline btn-sm">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <div class="animate-fade-in">
+                    <!-- Hero Section -->
+                    <div class="text-center mb-8">
+                        <h1 class="text-white mb-4">
+                            <i class="fas fa-brain"></i> AI-Powered Resume Analysis
+                        </h1>
+                        <p class="text-white opacity-90" style="font-size: 1.125rem;">
+                            Upload your resume and experience intelligent interview questions tailored to your background
+                        </p>
+                    </div>
+
+                    <!-- Main Actions Card -->
+                    <div class="card animate-fade-in">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-upload"></i> Get Started
+                            </h2>
+                            <p class="card-subtitle">Upload your resume to begin your AI-powered interview experience</p>
+                        </div>
+
+                        <!-- Upload Section -->
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                            <h3 class="text-lg font-weight-600 mb-2">Upload Your Resume</h3>
+                            <p class="text-gray-600 mb-4">Drag and drop your PDF resume here, or click to browse</p>
+                            <form id="resumeForm" action="/upload_resume" method="POST" enctype="multipart/form-data">
+                                <input type="file" id="resume" name="resume" accept=".pdf" style="display: none;" required>
+                                <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('resume').click()">
+                                    <i class="fas fa-file-upload"></i> Choose PDF File
+                                </button>
+                                
+                                <!-- Question Count Selection -->
+                                <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                                    <h4 class="font-weight-600 mb-3">
+                                        <i class="fas fa-question-circle"></i> Interview Configuration
+                                    </h4>
+                                    <div class="flex items-center justify-between">
+                                        <label for="questionCount" class="text-gray-700 font-weight-500">
+                                            Number of Questions:
+                                        </label>
+                                        <select id="questionCount" name="question_count" class="form-select" style="width: auto; min-width: 80px;">
+                                            <option value="3">3 Questions</option>
+                                            <option value="5" selected>5 Questions</option>
+                                            <option value="7">7 Questions</option>
+                                            <option value="10">10 Questions</option>
+                                        </select>
+                                    </div>
+                                    <div class="mt-3">
+                                        <label for="jobRole" class="text-gray-700 font-weight-500">
+                                            Target Job Role:
+                                        </label>
+                                        <select id="jobRole" name="job_role" class="form-select" style="width: 100%; margin-top: 0.5rem;">
+                                            <option value="Software Engineer">Software Engineer</option>
+                                            <option value="Backend Developer">Backend Developer</option>
+                                            <option value="Frontend Developer">Frontend Developer</option>
+                                            <option value="Full Stack Developer">Full Stack Developer</option>
+                                            <option value="Data Scientist">Data Scientist</option>
+                                            <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+                                            <option value="AI Engineer">AI Engineer</option>
+                                            <option value="DevOps Engineer">DevOps Engineer</option>
+                                            <option value="Database Administrator">Database Administrator</option>
+                                            <option value="Cloud Engineer">Cloud Engineer</option>
+                                            <option value="UI/UX Designer">UI/UX Designer</option>
+                                            <option value="Cybersecurity Analyst">Cybersecurity Analyst</option>
+                                            <option value="Mobile App Developer">Mobile App Developer</option>
+                                            <option value="Product Manager">Product Manager</option>
+                                            <option value="QA Engineer">QA Engineer</option>
+                                            <option value="Embedded Systems Engineer">Embedded Systems Engineer</option>
+                                            <option value="Game Developer">Game Developer</option>
+                                        </select>
+                                    </div>
+                                    <div class="mt-3">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="includeHRQuestions" name="include_hr_questions" checked style="margin-right: 0.5rem;">
+                                            <span class="text-gray-700">Include common HR introduction questions</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- File Info -->
+                        <div id="fileInfo" style="display: none;" class="mt-4 p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-file-pdf text-error" style="font-size: 1.5rem; margin-right: 1rem;"></i>
+                                <div>
+                                    <h4 class="font-weight-600" id="fileName"></h4>
+                                    <p class="text-sm text-gray-600" id="fileSize"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-6 flex flex-wrap gap-4 justify-center">
+                            <button type="submit" form="resumeForm" class="btn btn-primary btn-lg">
+                                <i class="fas fa-play"></i> Generate Questions
+                            </button>
+                            <button id="atsCheckBtn" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-chart-bar"></i> Check ATS Score
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Features Grid -->
+                    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="card text-center">
+                            <i class="fas fa-file-upload" style="font-size: 2.5rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                            <h3 class="text-lg font-weight-600 mb-2">Upload Resume</h3>
+                            <p class="text-gray-600">Simply upload your PDF resume and let our AI analyze it</p>
+                        </div>
+                        <div class="card text-center">
+                            <i class="fas fa-comments" style="font-size: 2.5rem; color: var(--secondary-color); margin-bottom: 1rem;"></i>
+                            <h3 class="text-lg font-weight-600 mb-2">AI Questions</h3>
+                            <p class="text-gray-600">Get personalized interview questions based on your experience</p>
+                        </div>
+                        <div class="card text-center">
+                            <i class="fas fa-chart-line" style="font-size: 2.5rem; color: var(--accent-color); margin-bottom: 1rem;"></i>
+                            <h3 class="text-lg font-weight-600 mb-2">Smart Analysis</h3>
+                            <p class="text-gray-600">Receive detailed feedback and scoring on your answers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ATS Modal -->
+    <div id="atsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-chart-bar"></i> ATS Analysis Results
+                </h3>
+            </div>
+            <div class="modal-body">
+                <div class="score-display mb-6">
+                    <div class="score-number" id="atsScore">0</div>
+                    <div class="score-label">ATS Compatibility Score</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="atsProgress" style="width: 0%"></div>
+                </div>
+                <div class="mt-4">
+                    <h4 class="font-weight-600 mb-2">Detailed Feedback:</h4>
+                    <p id="atsFeedback" class="text-gray-600"></p>
+                </div>
+                <div class="mt-4" id="skillGapsSection" style="display: none;">
+                    <h4 class="font-weight-600 mb-2">Skill Gaps Identified:</h4>
+                    <p id="skillGaps" class="text-gray-600"></p>
+                </div>
+                <div class="mt-4" id="recommendationsSection" style="display: none;">
+                    <h4 class="font-weight-600 mb-2">Recommendations:</h4>
+                    <p id="recommendations" class="text-gray-600"></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeModal()" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Got it
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .grid {
+            display: grid;
+        }
+        
+        .grid-cols-1 {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+        
+        @media (min-width: 768px) {
+            .md\:grid-cols-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        
+        .gap-4 {
+            gap: 1rem;
+        }
+        
+        .gap-6 {
+            gap: 1.5rem;
+        }
+        
+        .opacity-90 {
+            opacity: 0.9;
+        }
+        
+        .font-weight-600 {
+            font-weight: 600;
+        }
+        
+        .text-lg {
+            font-size: 1.125rem;
+        }
+        
+        .bg-gray-50 {
+            background-color: var(--gray-50);
+        }
+        
+        .text-gray-600 {
+            color: var(--gray-600);
+        }
+        
+        .text-white {
+            color: white;
+        }
+        
+        .text-error {
+            color: var(--error);
+        }
+        
+        .mt-4 {
+            margin-top: 1rem;
+        }
+        
+        .mt-6 {
+            margin-top: 1.5rem;
+        }
+        
+        .mt-12 {
+            margin-top: 3rem;
+        }
+        
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+        
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+        
+        .p-4 {
+            padding: 1rem;
+        }
+        
+        .rounded-lg {
+            border-radius: var(--radius-lg);
+        }
+        
+        .flex {
+            display: flex;
+        }
+        
+        .items-center {
+            align-items: center;
+        }
+        
+        .justify-center {
+            justify-content: center;
+        }
+        
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+
+        .form-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background-color: white;
+            font-size: 0.875rem;
+            color: var(--text-color);
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+        }
+
+        .text-gray-700 {
+            color: var(--gray-700);
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+    </style>
+
+    <script>
+        // File upload handling
+        document.getElementById('resume').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = formatFileSize(file.size);
+                document.getElementById('fileInfo').style.display = 'block';
+                document.getElementById('uploadArea').classList.add('dragover');
+            }
+        });
+
+        // Drag and drop functionality
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('resume').files = files;
+                document.getElementById('fileName').textContent = files[0].name;
+                document.getElementById('fileSize').textContent = formatFileSize(files[0].size);
+                document.getElementById('fileInfo').style.display = 'block';
+            }
+        });
+
+        // ATS Check functionality
+        $("#atsCheckBtn").click(function () {
+            const fileInput = $("#resume")[0];
+            if (fileInput.files.length === 0) {
+                showAlert("Please upload a resume first.", "warning");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("resume", fileInput.files[0]);
+            formData.append("job_role", document.getElementById("jobRole").value);
+
+            // Show loading state
+            $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Analyzing...');
+
+            $.ajax({
+                url: "/check_ats",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    showATSModal(response.score, response.feedback, response.skill_gaps, response.recommendations);
+                },
+                error: function () {
+                    showAlert("Failed to evaluate resume. Please try again.", "error");
+                },
+                complete: function() {
+                    $("#atsCheckBtn").prop('disabled', false).html('<i class="fas fa-chart-bar"></i> Check ATS Score');
+                }
+            });
+        });
+
+        function showATSModal(score, feedback, skillGaps, recommendations) {
+            document.getElementById("atsScore").textContent = score;
+            document.getElementById("atsFeedback").textContent = feedback;
+            document.getElementById("atsProgress").style.width = score + '%';
+            
+            // Show skill gaps if available
+            if (skillGaps && skillGaps.trim()) {
+                document.getElementById("skillGaps").textContent = skillGaps;
+                document.getElementById("skillGapsSection").style.display = 'block';
+            } else {
+                document.getElementById("skillGapsSection").style.display = 'none';
+            }
+            
+            // Show recommendations if available
+            if (recommendations && recommendations.trim()) {
+                document.getElementById("recommendations").textContent = recommendations;
+                document.getElementById("recommendationsSection").style.display = 'block';
+            } else {
+                document.getElementById("recommendationsSection").style.display = 'none';
+            }
+            
+            document.getElementById("atsModal").classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById("atsModal").classList.remove('show');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showAlert(message, type) {
+            const alertClass = type === 'error' ? 'alert-error' : 'alert-warning';
+            const alertHtml = `
+                <div class="alert ${alertClass} animate-fade-in">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    ${message}
+                </div>
+            `;
+            
+            // Remove existing alerts
+            $('.alert').remove();
+            
+            // Add new alert
+            $('.card').prepend(alertHtml);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                $('.alert').fadeOut();
+            }, 5000);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('atsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+

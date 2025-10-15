@@ -1,0 +1,17 @@
+{
+  "status": "commited",
+  "type": "backend",
+  "scope": "codebase",
+  "localEndpoint": "http://localhost:5000",
+  "backendAuthType": "public",
+  "executionArgs": {
+    "projectName": "ai_resume_interview_system",
+    "projectPath": "G:\\College Projects\\sem 7 2025\\ai_resume\\ai_resume_interview_system-master\\ai_resume_interview_system-master",
+    "testIds": [],
+    "additionalInstruction": "Re-run all tests to validate the security and functionality fixes. Focus on verifying that authentication now returns proper status codes, admin access control is working, API endpoints return JSON responses, and file validation is working correctly.",
+    "envs": {
+      "API_KEY": "sk-user-tgGwIQfO-DafylSj1oW_BEEvKug9wkSJ4pyjUQznLhNUwXVYhm5i1_pkn1lICibS3g0WWZRoYVfEYqP1pEnT7asz2WvJmO32YrAslKUsbrHwBTjsrVezvlL6DK8VTqzcO8w"
+    }
+  },
+  "proxy": "http://bfb9fdf4-5603-4c84-b5da-bc52161e6193:Fyq9WkCSORoJtRzLfUIlKRJxEw7lAaf7@tun.testsprite.com:8080"
+}
